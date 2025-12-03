@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday</title>
+    <style>
+        /* Reset + layout */
+        html,body{height:100%;}
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(180deg,#fff6fb 0%, #ffe6f2 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+            -webkit-font-smoothing:antialiased;
+        }
+        .home-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #d43d7a;
+            margin: 0;
+            text-align: center;
+            text-shadow: 0 4px 12px rgba(212,61,122,0.08);
+            animation: fadeIn 1s ease both;
+        }
+        .sub-text {
+            margin-top: 8px;
+            font-size: 15px;
+            color: #b84b78;
+            opacity: 0.95;
+            text-align: center;
+            animation: fadeIn 1.3s ease both;
+        }
+        .container {
+            margin-top: 18px;
+            text-align: center;
+            z-index: 1;
+        }
+        .birthday-btn {
+            padding: 16px 36px;
+            font-size: 18px;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient(135deg, #ff7eb3, #ff9acb);
+            color: white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            cursor: pointer;
+            transition: transform .18s ease, box-shadow .18s ease;
+            animation: pulse 2.6s ease-in-out infinite;
+            outline: none;
+        }
+        .birthday-btn:active{transform:scale(.98)}
+        .birthday-btn:hover{box-shadow:0 10px 26px rgba(0,0,0,0.14)}
+
+        /* animations */
+        @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+        @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+        @keyframes clickPop{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
+
+        /* Popup styling */
+        .popup-bg {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.45);
+            display: none; /* shown via JS */
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+        }
+        .popup-box {
+            background: linear-gradient(180deg,#fff 0%, #fff8fb 100%);
+            padding: 14px;
+            border-radius: 18px;
+            max-width: 460px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 18px 40px rgba(180,80,120,0.12);
+            transform-origin: center center;
+        }
+        .popup-box img{width:100%;height:auto;border-radius:12px;display:block}
+        .close-btn {
+            position: absolute;
+            top: -12px;
+            right: -12px;
+            background: #ff7eb3;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+            border: none;
+        }
+
+        /* popup pop-in */
+        .pop-anim{animation: popIn .4s cubic-bezier(.2,.9,.2,1) both}
+        @keyframes popIn{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
+
+        /* button click animation helper */
+        .btn-click-anim{animation: clickPop .36s ease both}
+
+        /* responsive tweaks */
+        @media (max-width:420px){
+            .home-title{font-size:22px}
+            .birthday-btn{padding:14px 28px;font-size:17px}
+            .popup-box{padding:10px;border-radius:14px}
+            .close-btn{width:32px;height:32px;font-size:18px;top:-10px;right:-10px}
+        }
+    </style>
+</head>
+<body>
+    <h1 class="home-title">Happy Birthday Shane!</h1>
+
+    <div class="container">
+        <button class="birthday-btn" onclick="openPopup()" aria-expanded="false">Tap Me 🎂</button>
+    </div>
+
+    <!-- Popup Modal -->
+    <div id="popup" class="popup-bg" aria-hidden="true">
+        <div class="popup-box" role="dialog" aria-modal="true">
+            <button class="close-btn" onclick="closePopup()" aria-label="Close">×</button>
+            <img src="/templates/hbd.gif" alt="Happy Birthday GIF">
+            <p style="margin:10px 0 0;font-size:14px;color:#8a3b66">Happy Birthday! Hope this makes your day brighter 🎉</p>
+            <audio id="song" src="/templates/hbd.mp3" preload="none"></audio>
+        </div>
+    </div>
+
+    <script>
+        function openPopup() {
+            const popup = document.getElementById('popup');
+            const song = document.getElementById('song');
+            const btn = document.querySelector('.birthday-btn');
+    
+            // Button animation
+            btn.classList.remove('btn-click-anim');
+            void btn.offsetWidth;
+            btn.classList.add('btn-click-anim');
+    
+            // Show popup
+            popup.style.display = 'flex';
+            popup.classList.remove('pop-anim');
+            void popup.offsetWidth;
+            popup.classList.add('pop-anim');
+    
+            // Play song
+            try {
+                song.currentTime = 0;
+                song.play();
+            } catch (e) {}
+        }
+    
+        function closePopup() {
+            const popup = document.getElementById('popup');
+            const song = document.getElementById('song');
+    
+            popup.style.display = 'none';
+            try {
+                song.pause();
+                song.currentTime = 0;
+            } catch (e) {}
+        }
+    </script>
+    
